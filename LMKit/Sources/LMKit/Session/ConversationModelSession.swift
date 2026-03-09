@@ -24,87 +24,54 @@ public final class ConversationModelSession: ModelSession {
         }
     }
 
-    private let model: ModelDefinition
     private let loader: ModelContainerLoader
-    private let repository: ModelSessionHistoryRepository
     private let configuration: Configuration
 
     public init(
-        model: ModelDefinition,
         loader: ModelContainerLoader,
-        repository: ModelSessionHistoryRepository,
         configuration: Configuration = .default
     ) {
-        self.model = model
         self.loader = loader
-        self.repository = repository
         self.configuration = configuration
     }
 
-    public func respond(
-        _ content: Prompt.Content,
+    public func respondTo(
+        _ messages: [Message],
+        using model: ModelDefinition,
         with options: GenerationOptions
-    ) async throws -> AsyncStream<Generation> {
-        AsyncStream<Generation> { @Sendable continuation in
-            let prompt = Prompt(
-                id: configuration.id(),
-                content: content,
-                date: configuration.date()
-            )
-
-            Task { @Sendable in
-                let id = configuration.id()
-                do {
-                    let container = try await loader.load(model)
-                    
-                    let history = await repository.load()
-
-                    let stream = try await container.perform { context in
-                        let messages: [Chat.Message] = [
-                            .system(history.instructions)
-                        ] + history.entries.map { entry in
-                            switch entry {
-                            case .prompt(let prompt):
-                                .user(prompt.content.text)
-                            case .response(let modelResponse):
-                                .assistant(modelResponse.text)
-                            }
-                        } + [
-                            .user(prompt.content.text)
-                        ]
-                        let userInput = UserInput(chat: messages)
-
-                        let lmInput = try await context.processor.prepare(input: userInput)
-
-                        continuation.yield(.prompt(prompt))
-
-                        let parameters = GenerateParameters(
-                            temperature: options.temperature
-                        )
-
-                        return try generate(
-                            input: lmInput, parameters: parameters, context: context)
-                    }
-
-                    var partialResponse: String = ""
-                    for await generation in stream {
-                        guard case let .chunk(responseChunk) = generation else {
-                            continue
-                        }
-
-                        partialResponse += responseChunk
-
-                        let response = ModelResponse(
-                            id: id,
-                            text: partialResponse,
-                            date: configuration.date()
-                        )
-                        continuation.yield(.response(response))
-                    }
-                } catch {
-                    continuation.yield(.failure(error))
+    ) async throws -> AsyncStream<ModelResponse> {
+        let container = try await loader.load(model)
+        let generations = try await container.perform { context in
+            let userInput = UserInput(chat: messages.map { message in
+                switch message {
+                case .prompt(let prompt):
+                    .user(prompt.content.text)
+                case .response(let modelResponse):
+                    .assistant(modelResponse.text)
                 }
-                continuation.finish()
+            })
+            let lmInput = try await context.processor.prepare(input: userInput)
+            let parameters = GenerateParameters(
+                temperature: options.temperature
+            )
+            return try generate(input: lmInput, parameters: parameters, context: context)
+        }
+        return AsyncStream { continuation in
+            Task {
+                var response = ModelResponse(
+                    id: configuration.id(),
+                    text: "",
+                    date: configuration.date()
+                )
+                for await generation in generations {
+                    switch generation {
+                    case .chunk(let text):
+                        response.text += text
+                    case .info, .toolCall:
+                        continue
+                    }
+                    continuation.yield(response)
+                }
             }
         }
     }

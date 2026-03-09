@@ -7,8 +7,8 @@
 
 import Foundation
 
-public struct Prompt: Sendable, Identifiable, Codable {
-    public struct Content: Sendable, Codable {
+public struct Prompt: Sendable, Identifiable {
+    public struct Content: Sendable {
         public let text: String
 
         public init(text: String) {
@@ -19,10 +19,10 @@ public struct Prompt: Sendable, Identifiable, Codable {
     public let id: UUID
     public let content: Content
     public let date: Date
-}
 
-extension Prompt.Content: ExpressibleByStringLiteral {
-    public init(stringLiteral value: StringLiteralType) {
-        self.init(text: value)
+    public init(id: UUID, content: Content, date: Date) {
+        self.id = id
+        self.content = content
+        self.date = date
     }
 }

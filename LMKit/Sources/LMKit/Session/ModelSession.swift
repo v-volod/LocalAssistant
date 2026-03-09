@@ -17,21 +17,19 @@ public struct GenerationOptions: Sendable {
     }
 }
 
-public enum Generation {
-    case prompt(Prompt)
-    case response(ModelResponse)
-    case failure(Error?)
-}
-
 public protocol ModelSession: Sendable {
-    func respond(
-        _ content: Prompt.Content,
+    func respondTo(
+        _ messages: [Message],
+        using model: ModelDefinition,
         with options: GenerationOptions
-    ) async throws -> AsyncStream<Generation>
+    ) async throws -> AsyncStream<ModelResponse>
 }
 
 extension ModelSession {
-    public func respond(_ content: Prompt.Content) async throws -> AsyncStream<Generation> {
-        try await respond(content, with: .default)
+    public func respondTo(
+        _ messages: [Message],
+        using model: ModelDefinition
+    ) async throws -> AsyncStream<ModelResponse> {
+        try await respondTo(messages, using: model, with: .default)
     }
 }

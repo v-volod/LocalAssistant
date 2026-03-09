@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		2D5766662F5EB93E006AE2C9 /* LMKit in Frameworks */ = {isa = PBXBuildFile; productRef = 2D5766652F5EB93E006AE2C9 /* LMKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		2D3D6D002F5EB7300071255D /* LocalAssistant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LocalAssistant.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D5766632F5EB8CB006AE2C9 /* LMKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = LMKit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +28,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2D5766662F5EB93E006AE2C9 /* LMKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -32,6 +38,7 @@
 		2D3D6CF72F5EB7300071255D = {
 			isa = PBXGroup;
 			children = (
+				2D5766632F5EB8CB006AE2C9 /* LMKit */,
 				2D3D6D022F5EB7300071255D /* LocalAssistant */,
 				2D3D6D012F5EB7300071255D /* Products */,
 			);
@@ -65,6 +72,7 @@
 			);
 			name = LocalAssistant;
 			packageProductDependencies = (
+				2D5766652F5EB93E006AE2C9 /* LMKit */,
 			);
 			productName = LocalAssistant;
 			productReference = 2D3D6D002F5EB7300071255D /* LocalAssistant.app */;
@@ -94,6 +102,9 @@
 			);
 			mainGroup = 2D3D6CF72F5EB7300071255D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2D5766642F5EB93E006AE2C9 /* XCLocalSwiftPackageReference "LMKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2D3D6D012F5EB7300071255D /* Products */;
 			projectDirPath = "";
@@ -355,6 +366,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2D5766642F5EB93E006AE2C9 /* XCLocalSwiftPackageReference "LMKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LMKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2D5766652F5EB93E006AE2C9 /* LMKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LMKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2D3D6CF82F5EB7300071255D /* Project object */;
 }

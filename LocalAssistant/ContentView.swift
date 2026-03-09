@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import LMKit
+import Hub
 
 struct ContentView: View {
     var body: some View {
@@ -16,6 +18,16 @@ struct ContentView: View {
             Text("Hello, world!")
         }
         .padding()
+        .task {
+            let loader = DefaultModelContainerLoader() { definition, progress  in
+                print("Loading \(definition.name): \(progress.localizedDescription ?? "???")")
+            }
+            do {
+                _ = try await loader.load(.default)
+            } catch {
+                print("Loading failed with error: \(error)")
+            }
+        }
     }
 }
 
